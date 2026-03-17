@@ -1,4 +1,4 @@
-package com.alvant.socialmediaserver;
+package org.alvant.socialmediaserver;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
