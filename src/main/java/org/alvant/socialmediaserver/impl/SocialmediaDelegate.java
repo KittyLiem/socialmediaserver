@@ -41,11 +41,16 @@ public class SocialmediaDelegate implements SocialmediasApiDelegate {
     }
 
     @Override
-    public ResponseEntity<SocialMedia> updateSocialMedia(Long id) {
-        SocialMediaEntity socialMediaEntity = socialMediaRepository.findById(id)
-                .orElseThrow();
-        socialMediaEntity.setName(socialMediaEntity.getName());
-        return ResponseEntity.ok(mapToDto(socialMediaEntity));
+    public ResponseEntity<SocialMedia> updateSocialMedia(Long id, SocialMediaRequest socialMediaRequest) {
+        //TODO: Implement update
+        return socialMediaRepository.findById(id)
+                .map(existing -> {
+                    existing.setName(socialMediaRequest.getSocialMediaName());
+                    existing.setUrl(socialMediaRequest.getLink());
+                    SocialMediaEntity saved = socialMediaRepository.save(existing);
+                    return ResponseEntity.ok(mapToDto(saved));
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @Override
@@ -59,22 +64,18 @@ public class SocialmediaDelegate implements SocialmediasApiDelegate {
     }
 
     @Override
-    public ResponseEntity<List<SocialMedia>> getSocialMediaById(Long id) {
-        List<SocialMediaEntity> entities = socialMediaRepository.findAllById(Collections.singletonList(id));
-
-        List<SocialMedia> dtoList = entities.stream()
-                .filter(entity -> entity.getId().equals(id))
+    public ResponseEntity<SocialMedia> getSocialMediaById(Long id) {
+        return socialMediaRepository.findById(id)
                 .map(this::mapToDto)
-                .collect(Collectors.toList());
-
-        return ResponseEntity.ok(dtoList);
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @Override
-    public ResponseEntity<Void> deleteSocialMedia(Long id) {
+    public ResponseEntity<List<SocialMedia>> deleteSocialMedia(Long id) {
         if (socialMediaRepository.existsById(id)) {
             socialMediaRepository.deleteById(id);
-            return ResponseEntity.noContent().build();
+            return getAllSocialMedias();
         }
         return ResponseEntity.notFound().build();
     }
@@ -86,6 +87,5 @@ public class SocialmediaDelegate implements SocialmediasApiDelegate {
         socialMedia.setLink(socialMediaEntity.getUrl());
         return socialMedia;
     }
-
 
 }

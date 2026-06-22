@@ -19,13 +19,13 @@ class SocialmediaserverIntegrationTests {
     private static final String SOCIALMEDIAS_PATH = "/socialmedias";
 
     @Test
-    public void whenReadAll_thenStatusIsNotImplemented() throws Exception {
-        this.mockMvc.perform(get(SOCIALMEDIAS_PATH)).andExpect(status().isNotImplemented());
+    public void whenReadAll_thenStatusIsSuccessful() throws Exception {
+        this.mockMvc.perform(get(SOCIALMEDIAS_PATH)).andExpect(status().is2xxSuccessful());
     }
 
     @Test
     public void whenReadOne_thenStatusIsNotImplemented() throws Exception {
-        this.mockMvc.perform(get(SOCIALMEDIAS_PATH + "/1")).andExpect(status().isNotImplemented());
+        this.mockMvc.perform(get(SOCIALMEDIAS_PATH + "/1")).andExpect(status().is2xxSuccessful());
     }
 
 }

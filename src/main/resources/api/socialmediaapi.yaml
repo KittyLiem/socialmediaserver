@@ -11,19 +11,14 @@ info:
 servers:
   - url: http://localhost:8080
     description: Local development server
-tags:
-  - name: socialmedias
-    description: CRUD operations on social media links
 paths:
   /socialmedias:
     post:
-      tags:
-        - socialmedias
       summary: Create a social media link
       description: Create a social media link
       operationId: createSocialMedia
       requestBody:
-        description: create a socialmedia name with link
+        description: create a social media name with link
         required: true
         content:
           application/json:
@@ -38,11 +33,15 @@ paths:
                 $ref: '#/components/schemas/SocialMedia'
         '400':
           description: invalid input
+        '409':
+          description: SocialMedia already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     get:
-      tags:
-        - socialmedias
-      summary: Get all socialmedias
-      description: Get all socialmedias
+      summary: Get all social medias
+      description: Get all social medias
       operationId: getAllSocialMedias
       responses:
         '200':
@@ -53,12 +52,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/SocialMedia'
-        '404':
-          description: SocialMediaEntity not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SocialMediaNotFoundError'
   /socialmedias/{id}:
     parameters:
       - name: id
@@ -68,8 +61,6 @@ paths:
           type: integer
           format: int64
     get:
-      tags:
-        - socialmedias
       summary: Get social media by id
       description: Get social media by id
       operationId: getSocialMediaById
@@ -79,20 +70,37 @@ paths:
           content:
             application/json:
               schema:
-                items:
-                  $ref: '#/components/schemas/SocialMedia'
-        '404':
-          description: SocialMediaEntity not found
+                $ref: '#/components/schemas/SocialMedia'
+        '400':
+          description: Invalid id or request data
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SocialMediaNotFoundError'
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: SocialMedia not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     put:
-      tags:
-        - socialmedias
-      summary: Update a socialmedia information
-      description: Update socialmedia information using id
+      summary: Update a social media information
+      description: Update social media information using id
       operationId: updateSocialMedia
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        description: update social media information
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialMediaRequest'
       responses:
         '200':
           description: Success
@@ -100,21 +108,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SocialMedia'
+        '400':
+          description: Invalid input
         '404':
-          description: Social Media not found
+          description: SocialMedia not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SocialMediaNotFoundError'
+                $ref: '#/components/schemas/Error'
     delete:
-      tags:
-        - socialmedias
       summary: Delete a social media by id
-      description:  Delete a social media   by id
+      description:  Delete a social media by id
       operationId: deleteSocialMedia
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
-        '204':
+        '200':
           description: Delete successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SocialMedia'
+        '400':
+          description: Invalid input
+        '404':
+          description: SocialMedia not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
     SocialMedia:
@@ -131,14 +160,8 @@ components:
           type: string
           example: "www.linkedin.com/in/kittyliem "
       required:
-        - id
         - socialMediaName
         - link
-    SocialMediaNotFoundError:
-      type: object
-      properties:
-        message:
-          type: string
     SocialMediaRequest:
       type: object
       properties:
